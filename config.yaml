@@ -1,0 +1,21 @@
+defaults:
+  dns_timeout: 3
+  http_timeout: 5
+  banner_timeout: 2
+  banner_ports: [80, 443, 22, 21]
+  acl_sleep_seconds: 1
+  acl_count: 10
+  max_threads: 16
+network_check:
+  host: 8.8.8.8
+  port: 53
+acl:
+  known:
+    192.168.1.100: admin
+    192.168.1.101: user
+    192.168.1.102: guest
+    192.168.1.103: device
+labs:
+  warning: "Authorized lab targets only (e.g. PortSwigger Academy)."
+  legacy_dir: legacy
+notes_dir: notes

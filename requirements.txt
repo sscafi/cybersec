@@ -1,0 +1,8 @@
+requests
+beautifulsoup4
+cryptography
+numpy
+matplotlib
+scipy
+pyyaml
+dnspython

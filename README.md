@@ -1,102 +1,126 @@
+# Cybersec toolkit
 
-# Cybersec
+Classroom CLI for **inspect, explain, and record**. Students get one install that
+covers networking math, DNS, encoding, hashing, TLS/HTTP reading, tiny
+forensics, a lab notebook, and a catalog of official Academy reading.
 
-Welcome to my journey as i dive into the vast depths of cybsercurity, I developing scripts to mimic already existing cybsercurity tools such as nmap , wireshark and manymore . The purpose is to understand how they work.
+It is **not** Kali, not a pentest platform, and not a payload kit. Original
+standalone scripts live under `legacy/` (moved, not rewritten). Path-traversal
+labs are dispatched unchanged. There is no password cracker, no exploit engine,
+and no XSS/SQLi generator.
 
+**Authorized lab targets only.** Do not point network commands at systems you
+do not own or do not have permission to test.
 
-## Script Type 
-IP_address_phising:
+## Install
 
-This  provides clarity on how IP access levels are managed and how intrusion attempts are detected and logged based on defined criteria.
+Python 3.9+ (Windows PowerShell):
 
-Brute_force_enum:
+```powershell
+cd cybersec
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+cybersec doctor
+```
 
- This is designed to test each candidate_password against a target
-system to determine if it is the correct password. In a real-world scenario,
-this function would include logic to interact with the target system.
+Then `cybersec --help` or `python -m cstool`. **No arguments** opens a
+course-shaped menu (Foundations → Crypto → Network → Web → Recon → Labs → IR).
 
-Subdomain_enumerator:
+## What students actually run
 
-This script attempts to resolve common subdomains (e.g., www, mail, ftp, admin)
-for the given domain. It collects subdomain names and their IP addresses into a list
-of tuples. Additional subdomains can be added based on specific requirements.
+### 1. Foundations
 
-Request_fetch:
+| Command | What it teaches |
+| --- | --- |
+| `cybersec doctor` | Python, packages, config, ping/tracert/netsh |
+| `cybersec net subnet --cidr 192.168.1.0/24 --contains 192.168.1.50` | Network, broadcast, host range |
+| `cybersec net dns --name example.com` | A/AAAA/MX/TXT/NS/CNAME (dnspython) |
+| `cybersec net check` | TCP reachability — **not** “the network is safe” |
+| `cybersec ref ports` / `--port 443` | Well-known ports table |
 
-this script enhances the performance and offline capabilities of a web application by setting up a service worker to intercept network requests. It caches responses to GET requests in a specified cache storage ('my-cache') and serves cached responses when available, thereby reducing latency and improving the application's responsiveness, especially in low-connectivity scenarios.
+### 2. Crypto
 
-Cryptography :
+| Command | What it teaches |
+| --- | --- |
+| `cybersec crypto encode --codec base64 --text hello` | Encoding ≠ encryption (`--decode` to reverse) |
+| `cybersec crypto hash --algo sha256 --text hello` | Integrity hashes (file or text) |
+| `cybersec crypto identify --value …` | Heuristic format notes, not a cracker |
+| `cybersec crypto fernet-demo --message "Hello, World!"` | Symmetric demo key (do not reuse) |
+| `cybersec crypto password-hash --algo pbkdf2` | Salted storage; prompts hidden |
+| `cybersec crypto hmac --message hello --key demo --tamper hallo` | Integrity vs confidentiality |
+| `cybersec crypto jwt-decode --token eyJ…` | Decode only — **does not verify or forge** |
+| `cybersec crypto strength` | Local complexity + tiny denylist |
 
-The cryptography library is imported, which is required for using Fernet for encryption and decryption.
-Documentation at the beginning explains the purpose, requirements, usage, and notes about the script and the Fernet encryption.
-The script demonstrates the complete process: generating a key, creating a Fernet instance, encrypting a message, and decrypting it, followed by printing out the results.
+### 3. Network
 
-Grab_banners_from_ports:
+| Command | What it teaches |
+| --- | --- |
+| `cybersec scan banner --host HOST --ports 22,80,443` | First bytes on listed ports |
+| `cybersec net ping --host HOST` | OS `ping` wrapper |
+| `cybersec net traceroute --host HOST` | OS `tracert` / `traceroute` |
+| `cybersec wifi scan` | Windows `netsh` WLAN list |
+| `cybersec rf explain` / `rf simulate --no-show --in-band` | Sampling / Nyquist (no SDR) |
 
-Script for grabbing banners from specified ports on a target host using sockets.
+### 4. Web (defensive)
 
-Usage:
-    - Define the function `grab_banner(target, port)` to connect to a specified target on a port,
-      retrieve the banner, and print it.
-    - Define the function `scan_target(target, ports)` to iterate through a list of ports,
-      calling `grab_banner()` for each port.
-    - Set the `target_host` variable to specify the target host.
-    - Set the `target_ports` list to specify the ports to scan.
-"""
+| Command | What it teaches |
+| --- | --- |
+| `cybersec web headers --url https://example.com` | Redirects, security headers, cookie flags |
+| `cybersec web cert --host example.com` | Issuer, SAN, expiry |
+| `cybersec web robots --url https://example.com --sitemaps` | robots.txt is **not** access control |
+| `cybersec web fetch-js --url URL` | Linked `.js` download (authorized pages) |
 
-Import_socket_for_connectivity:
+### 5. Recon ethics
 
-Script for checking network connectivity by attempting to connect to a well-known IP address and port.
+| Command | What it teaches |
+| --- | --- |
+| `cybersec recon subdomain --domain example.com --mode dns` | Tiny DNS label list |
+| `cybersec recon subdomain --mode http --wordlist PATH` | “HTTP responded”, not “you own it” |
+| `cybersec recon ct --domain example.com` | Public Certificate Transparency (assigned domains) |
 
-Usage:
-    - Define the function `is_network_safe()` to create a TCP socket, attempt to connect to a well-known
-      IP address and port (in this case, '8.8.8.8' on port 53), and return True if the connection succeeds.
-      Otherwise, return False.
+HTTP subdomain mode **requires** `--wordlist`. This repo does not ship password
+or subdomain dictionaries. See `wordlists/README.md`.
 
+### 6. Labs
 
-Js_library_download:
+| Command | What it does |
+| --- | --- |
+| `cybersec lab catalog` | Objectives + official PortSwigger / OWASP links |
+| `cybersec lab open --topic sql-injection` | One topic; `--browser` opens the official page |
+| `cybersec lab path-traversal --lab 1 --url URL` | Subprocess the original script only |
 
-"""
-Script for downloading JavaScript libraries referenced in the HTML of a given URL.
+SQLi, XSS, SSRF, and the rest stay **Academy-in-a-browser**. This CLI will not
+grow payload generators.
 
-Usage:
-    - Define the function `download_js_libraries(url, save_directory)` to retrieve the HTML content
-      from the specified URL, parse it using BeautifulSoup to find all script tags with a 'src' attribute,
-      download each JavaScript library referenced by these tags, and save them to the specified directory.
-    - Set the `target_url` variable to specify the URL from which to download JavaScript libraries.
-    - Set the `save_directory` variable to specify the directory where the downloaded JavaScript files will be saved.
+### 7. IR / writeups
 
-Requirements:
-    - requests library: `pip install requests`
-    - BeautifulSoup library: `pip install beautifulsoup4`
+| Command | What it does |
+| --- | --- |
+| `cybersec forensics file --path FILE` | Size, timestamps, hashes |
+| `cybersec forensics strings --path FILE` | Printable ASCII (capped) |
+| `cybersec log acl-sim --count 10` | Local ACL map vs random `192.168.1.x` |
+| `cybersec log parse --file logs/intrusion.log` | Top talkers / status codes |
+| `cybersec note add --title "Lab 1" --body "…"` | Markdown notes under `notes/` |
+| `cybersec note list` / `note export --out writeup.md` | List / concatenate |
 
-Wifi_scanner:
+Defaults live in `config.yaml`. Full mapping: [docs/Tools.md](docs/Tools.md).
 
-"""
-Script for scanning all WiFi interfaces and networks using the netsh command.
+## What is not in the CLI (on purpose)
 
-Usage:
-    - Define the function `scan_all_wifi_interfaces()` to execute the netsh command to list wireless interfaces
-      and scan for networks.
-    - Ensure the script is run in an environment where the `netsh` command is available and accessible.
-    - The output of the scan is printed directly to the console.
+- `legacy/brute_force_enum.py` — itertools stub, not a password cracker.
+- `legacy/misc/fetch_requests.js` — unrelated service-worker demo.
+- Path-traversal **lab 3** is **syntax-broken** (`main():`) and is left as-is.
+- No exploit engines, deauth, reverse shells, or credential stuffing.
 
-Requirements:
-    - This script requires the netsh command-line utility, which is typically available on Windows systems.
+## Credit
 
-Note:
-    - Ensure that the script is executed with appropriate permissions to access and execute the `netsh` command.
-    - The output format and content may vary based on the network interfaces and networks available.
+Scripts originated in [sscafi/cybersec](https://github.com/sscafi/cybersec)
+(Saher Scafi). The RF simulator carries an MIT license notice in
+`legacy/radio_freq_scanner.py` and `src/cstool/wireless/rf_sim.py`.
 
-"""
+## Not this repo
 
-
- Radio Frequency Scanner:   
-
-This script generates and processes a synthetic radio frequency (RF) signal
-spanning a wide range of frequencies. It simulates the capture and analysis
-of RF signals using Python, without the need for actual hardware like an
-RTL-SDR dongle. The script generates a composite signal containing multiple
-sinusoidal components and adds Gaussian noise to simulate a real-world scenario.
-The signal is then visualized in both time and frequency domains, and peaks
-in the frequency spectrum are detected and annotated.
+`Versioning/` previously contained leftover documentation for a **WiFi Home
+Imager** desktop app. Archived text:
+[docs/stale_wifi_home_imager.md](docs/stale_wifi_home_imager.md).

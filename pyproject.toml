@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cybersec-toolkit"
+version = "0.2.0"
+description = "Educational cybersecurity classroom toolkit (inspect, explain, record; lab dispatch only)."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Saher Scafi" },
+]
+keywords = ["education", "cybersecurity", "lab"]
+dependencies = [
+    "requests",
+    "beautifulsoup4",
+    "cryptography",
+    "numpy",
+    "matplotlib",
+    "scipy",
+    "pyyaml",
+    "dnspython",
+]
+
+[project.scripts]
+cybersec = "cstool.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sscafi/cybersec"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

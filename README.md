@@ -57,6 +57,9 @@ from another folder, set `CSTOOL_ROOT` to the repo directory.
 | --- | --- |
 | `cybersec crypto encode --codec base64 --text hello` | Encoding ≠ encryption (`--decode` to reverse) |
 | `cybersec crypto hash --algo sha256 --text hello` | Integrity hashes (file or text) |
+| `cybersec crypto checksum --algo crc32 --text hello` | Error-detection checksum, **not** a crypto hash |
+| `cybersec crypto caesar --text "Attack at dawn" --shift 3` | Classic cipher demo (`--decode` to reverse) |
+| `cybersec crypto xor --text hello --key K` | Repeating-key XOR demo (hex out; `--decode --hex`) |
 | `cybersec crypto identify --value …` | Heuristic format notes, not a cracker |
 | `cybersec crypto fernet-demo --message "Hello, World!"` | Symmetric demo key (do not reuse) |
 | `cybersec crypto password-hash --algo pbkdf2` | Salted storage; prompts hidden |
@@ -111,13 +114,17 @@ grow payload generators.
 | Command | What it does |
 | --- | --- |
 | `cybersec forensics file --path FILE` | Size, timestamps, hashes |
+| `cybersec forensics hexdump --path FILE` | Hex + ASCII dump (capped) |
+| `cybersec forensics magic --path FILE` | Magic bytes vs extension |
 | `cybersec forensics strings --path FILE` | Printable ASCII (capped) |
+| `cybersec forensics email --file docs/samples/phish-demo.eml` | Local header parse (phishing literacy) |
 | `cybersec log acl-sim --count 10` | Local ACL map vs random `192.168.1.x` |
 | `cybersec log parse --file logs/intrusion.log` | Top talkers / status codes |
 | `cybersec note add --title "Lab 1" --body "…"` | Markdown notes under `notes/` |
 | `cybersec note list` / `note export --out writeup.md` | List / concatenate |
 
 Defaults live in `config.yaml` (`notes_dir` is honored). Full mapping: [docs/Tools.md](docs/Tools.md).
+Student worksheets: [docs/worksheets/README.md](docs/worksheets/README.md).
 
 ## Tests
 

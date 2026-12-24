@@ -149,6 +149,19 @@ def build_parser() -> argparse.ArgumentParser:
     strength.add_argument("--password", default=None)
     jwt_p = crypto_sub.add_parser("jwt-decode", help="decode header/payload; does not verify or forge")
     jwt_p.add_argument("--token", required=True)
+    caesar = crypto_sub.add_parser("caesar", help="Caesar shift demo (not encryption)")
+    caesar.add_argument("--text", required=True)
+    caesar.add_argument("--shift", type=int, default=3)
+    caesar.add_argument("--decode", action="store_true")
+    xor_p = crypto_sub.add_parser("xor", help="repeating-key XOR demo (not encryption)")
+    xor_p.add_argument("--text", default=None)
+    xor_p.add_argument("--hex", dest="hex_in", default=None, help="hex ciphertext for --decode")
+    xor_p.add_argument("--key", required=True)
+    xor_p.add_argument("--decode", action="store_true")
+    checksum = crypto_sub.add_parser("checksum", help="CRC32 / Adler-32 (error detection, not a crypto hash)")
+    checksum.add_argument("--algo", required=True, choices=("crc32", "adler32"))
+    checksum.add_argument("--text", default=None)
+    checksum.add_argument("--file", type=Path, default=None)
 
     log = sub.add_parser("log", help="local logging simulations and parsers")
     log_sub = log.add_subparsers(dest="log_cmd", required=True)
@@ -170,13 +183,22 @@ def build_parser() -> argparse.ArgumentParser:
     lab_open.add_argument("--topic", required=True)
     lab_open.add_argument("--browser", action="store_true")
 
-    forensic = sub.add_parser("forensics", help="local file hashes and strings")
+    forensic = sub.add_parser("forensics", help="local file hashes, hex, magic, email headers")
     forensic_sub = forensic.add_subparsers(dest="forensics_cmd", required=True)
     f_file = forensic_sub.add_parser("file", help="size, timestamps, md5/sha1/sha256")
     f_file.add_argument("--path", type=Path, required=True)
     f_str = forensic_sub.add_parser("strings", help="printable ASCII strings")
     f_str.add_argument("--path", type=Path, required=True)
     f_str.add_argument("--min", dest="minimum", type=int, default=4)
+    f_hex = forensic_sub.add_parser("hexdump", help="hex + ASCII dump (capped)")
+    f_hex.add_argument("--path", type=Path, required=True)
+    f_hex.add_argument("--offset", type=int, default=0)
+    f_hex.add_argument("--length", type=int, default=512)
+    f_magic = forensic_sub.add_parser("magic", help="magic bytes vs file extension")
+    f_magic.add_argument("--path", type=Path, required=True)
+    f_mail = forensic_sub.add_parser("email", help="parse local email headers (phishing literacy)")
+    f_mail.add_argument("--file", type=Path, default=None)
+    f_mail.add_argument("--text", default=None)
 
     note = sub.add_parser("note", help="markdown lab notebook")
     note_sub = note.add_subparsers(dest="note_cmd", required=True)
@@ -302,6 +324,18 @@ def dispatch(args: argparse.Namespace) -> int:
         from cstool.crypto.jwt_decode import run_jwt_decode
 
         return run_jwt_decode(args.token)
+    if command == "crypto" and args.crypto_cmd == "caesar":
+        from cstool.crypto.classic import run_caesar
+
+        return run_caesar(text=args.text, shift=args.shift, decode=args.decode)
+    if command == "crypto" and args.crypto_cmd == "xor":
+        from cstool.crypto.classic import run_xor
+
+        return run_xor(text=args.text, hex_in=args.hex_in, key=args.key, decode=args.decode)
+    if command == "crypto" and args.crypto_cmd == "checksum":
+        from cstool.crypto.checksum import run_checksum
+
+        return run_checksum(algo=args.algo, text=args.text, file=args.file)
     if command == "log" and args.log_cmd == "acl-sim":
         from cstool.logging_sim.ip_acl import run_acl_sim
 
@@ -330,6 +364,18 @@ def dispatch(args: argparse.Namespace) -> int:
         from cstool.forensics.fileinfo import run_strings
 
         return run_strings(args.path, minimum=args.minimum)
+    if command == "forensics" and args.forensics_cmd == "hexdump":
+        from cstool.forensics.hexdump import run_hexdump
+
+        return run_hexdump(args.path, offset=args.offset, length=args.length)
+    if command == "forensics" and args.forensics_cmd == "magic":
+        from cstool.forensics.hexdump import run_magic
+
+        return run_magic(args.path)
+    if command == "forensics" and args.forensics_cmd == "email":
+        from cstool.forensics.email_headers import run_email_headers
+
+        return run_email_headers(path=args.file, text=args.text)
     if command == "note" and args.note_cmd == "add":
         from cstool.notes.notebook import run_note_add
 

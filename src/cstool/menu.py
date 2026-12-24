@@ -26,12 +26,12 @@ def run_menu() -> int:
     menu = """
 Educational toolkit — authorized lab / learning use only.
   1) Foundations     doctor, subnet, dns, net check, ports
-  2) Crypto          encode, hash, identify, fernet, password, hmac, jwt, strength
+  2) Crypto          encode, hash, checksum, caesar, xor, fernet, password, hmac, jwt
   3) Network         banner, ping, traceroute, wifi, rf
   4) Web (defensive) headers, cert, robots, fetch-js
   5) Recon ethics    subdomain, certificate transparency
   6) Labs            catalog, path-traversal (authorized only)
-  7) IR / writeups   file, strings, acl-sim, log parse, notes
+  7) IR / writeups   file, hexdump, magic, email, strings, logs, notes
   q) quit
 """
     while True:
@@ -100,8 +100,9 @@ def _foundations() -> int:
 
 def _crypto() -> int:
     print(
-        "  a) encode  b) hash  c) identify  d) fernet  e) password-hash\n"
-        "  f) password-verify  g) hmac  h) jwt-decode  i) strength  x) back"
+        "  a) encode  b) hash  c) checksum  d) identify  e) caesar  f) xor\n"
+        "  g) fernet  h) password-hash  i) password-verify  j) hmac\n"
+        "  k) jwt-decode  l) strength  x) back"
     )
     pick = input("crypto: ").strip().lower()
     if pick == "a":
@@ -120,23 +121,47 @@ def _crypto() -> int:
             file=None,
         )
     if pick == "c":
+        from cstool.crypto.checksum import run_checksum
+
+        return run_checksum(
+            algo=_prompt("algo (crc32/adler32)", "crc32"),
+            text=_prompt("text", "hello"),
+            file=None,
+        )
+    if pick == "d":
         from cstool.crypto.hashing import run_identify
 
         return run_identify(_prompt("value"))
-    if pick == "d":
+    if pick == "e":
+        from cstool.crypto.classic import run_caesar
+
+        return run_caesar(
+            text=_prompt("text", "Attack at dawn"),
+            shift=int(_prompt("shift", "3")),
+            decode=_prompt("decode? (y/n)", "n").lower() in {"y", "yes"},
+        )
+    if pick == "f":
+        from cstool.crypto.classic import run_xor
+
+        decode = _prompt("decode? (y/n)", "n").lower() in {"y", "yes"}
+        key = _prompt("key", "K")
+        if decode:
+            return run_xor(text=None, hex_in=_prompt("hex ciphertext"), key=key, decode=True)
+        return run_xor(text=_prompt("text", "hello"), hex_in=None, key=key, decode=False)
+    if pick == "g":
         from cstool.crypto.fernet_demo import run_fernet_demo
 
         return run_fernet_demo(message=_prompt("message", "Hello, World!"))
-    if pick == "e":
+    if pick == "h":
         from cstool.crypto.password_store import run_password_hash
 
         return run_password_hash(password=read_password(None), algo=_prompt("algo (pbkdf2/scrypt)", "pbkdf2"))
-    if pick == "f":
+    if pick == "i":
         from cstool.crypto.password_store import run_password_verify
 
         stored = _prompt("stored hash string")
         return run_password_verify(password=read_password(None), stored=stored)
-    if pick == "g":
+    if pick == "j":
         from cstool.crypto.hmac_demo import run_hmac
 
         return run_hmac(
@@ -144,11 +169,11 @@ def _crypto() -> int:
             key=_prompt("demo key", "classroom-key"),
             tamper=_prompt("tamper message (optional)", "") or None,
         )
-    if pick == "h":
+    if pick == "k":
         from cstool.crypto.jwt_decode import run_jwt_decode
 
         return run_jwt_decode(_prompt("token"))
-    if pick == "i":
+    if pick == "l":
         from cstool.crypto.strength import run_strength
 
         return run_strength(read_password(None))
@@ -260,25 +285,47 @@ def _labs() -> int:
 
 
 def _ir() -> int:
-    print("  a) file  b) strings  c) acl-sim  d) log parse  e) note add  f) note list  g) note export  x) back")
+    print(
+        "  a) file  b) hexdump  c) magic  d) strings  e) email headers\n"
+        "  f) acl-sim  g) log parse  h) note add  i) note list  j) note export  x) back"
+    )
     pick = input("ir: ").strip().lower()
     if pick == "a":
         from cstool.forensics.fileinfo import run_fileinfo
 
         return run_fileinfo(Path(_prompt("path")))
     if pick == "b":
+        from cstool.forensics.hexdump import run_hexdump
+
+        return run_hexdump(
+            Path(_prompt("path")),
+            offset=int(_prompt("offset", "0")),
+            length=int(_prompt("length", "512")),
+        )
+    if pick == "c":
+        from cstool.forensics.hexdump import run_magic
+
+        return run_magic(Path(_prompt("path")))
+    if pick == "d":
         from cstool.forensics.fileinfo import run_strings
 
         return run_strings(Path(_prompt("path")), minimum=int(_prompt("min length", "4")))
-    if pick == "c":
+    if pick == "e":
+        from cstool.forensics.email_headers import run_email_headers
+
+        return run_email_headers(
+            path=Path(_prompt("eml path", "docs/samples/phish-demo.eml")),
+            text=None,
+        )
+    if pick == "f":
         from cstool.logging_sim.ip_acl import run_acl_sim
 
         return run_acl_sim(count=int(_prompt("count", "10")))
-    if pick == "d":
+    if pick == "g":
         from cstool.logging_sim.parse import run_parse
 
         return run_parse(Path(_prompt("log file", "logs/intrusion.log")))
-    if pick == "e":
+    if pick == "h":
         from cstool.notes.notebook import run_note_add
 
         return run_note_add(
@@ -286,11 +333,11 @@ def _ir() -> int:
             body=_prompt("body", ""),
             tag=_prompt("tag (optional)", ""),
         )
-    if pick == "f":
+    if pick == "i":
         from cstool.notes.notebook import run_note_list
 
         return run_note_list()
-    if pick == "g":
+    if pick == "j":
         from cstool.notes.notebook import run_note_export
 
         return run_note_export(Path(_prompt("output file", "writeup.md")))

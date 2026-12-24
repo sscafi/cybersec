@@ -30,7 +30,7 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--version"])
     assert exc.value.code == 0
     out = capsys.readouterr().out
-    assert "0.2.1" in out
+    assert "0.3.0" in out
 
 
 def test_subnet_slash8_does_not_enumerate() -> None:
@@ -118,3 +118,66 @@ def test_note_add_list_export(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, c
     text = out.read_text(encoding="utf-8")
     assert "Lab 1" in text
     assert "observed DNS" in text
+
+
+def test_caesar_roundtrip(capsys: pytest.CaptureFixture[str]) -> None:
+    from cstool.crypto.classic import caesar_shift, run_caesar
+
+    assert caesar_shift("Attack at dawn", 3) == "Dwwdfn dw gdzq"
+    assert run_caesar("Dwwdfn dw gdzq", shift=3, decode=True) == 0
+    assert "Attack at dawn" in capsys.readouterr().out
+
+
+def test_xor_roundtrip() -> None:
+    from cstool.crypto.classic import xor_bytes
+
+    mixed = xor_bytes(b"hello", b"K")
+    assert xor_bytes(mixed, b"K") == b"hello"
+
+
+def test_checksum_crc32(capsys: pytest.CaptureFixture[str]) -> None:
+    from cstool.crypto.checksum import run_checksum
+
+    assert run_checksum("crc32", text="hello", file=None) == 0
+    assert "3610a686" in capsys.readouterr().out.lower()
+
+
+def test_hexdump_and_magic(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from cstool.forensics.hexdump import run_hexdump, run_magic
+
+    png = tmp_path / "photo.jpg"
+    png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 8)
+    assert run_hexdump(png, offset=0, length=16) == 0
+    assert "89 50 4e 47" in capsys.readouterr().out
+    assert run_magic(png) == 0
+    out = capsys.readouterr().out
+    assert "PNG" in out
+    assert "does not match" in out
+
+
+def test_email_headers_sample(capsys: pytest.CaptureFixture[str]) -> None:
+    from cstool.common.config import find_repo_root
+    from cstool.forensics.email_headers import run_email_headers
+
+    sample = find_repo_root() / "docs" / "samples" / "phish-demo.eml"
+    assert run_email_headers(path=sample, text=None) == 0
+    out = capsys.readouterr().out
+    assert "Reply-To" in out
+    assert "differs from From" in out
+
+
+def test_worksheets_exist() -> None:
+    from cstool.common.config import find_repo_root
+
+    folder = find_repo_root() / "docs" / "worksheets"
+    for name in (
+        "README.md",
+        "01-foundations.md",
+        "02-crypto.md",
+        "03-network.md",
+        "04-web.md",
+        "05-recon.md",
+        "06-labs.md",
+        "07-ir.md",
+    ):
+        assert (folder / name).is_file()

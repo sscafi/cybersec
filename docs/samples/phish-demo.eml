@@ -1,0 +1,12 @@
+From: Campus IT <helpdesk@example.com>
+Reply-To: attacker@evil.example
+Return-Path: <bounce@mailer.example>
+To: student@example.com
+Subject: Urgent: mailbox will be closed
+Date: Thu, 24 Dec 2026 12:00:00 +0000
+Message-ID: <demo-phish@example.com>
+Received: from mailer.example (mailer.example [192.0.2.10]) by mx.example.com; Thu, 24 Dec 2026 12:00:01 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a classroom sample, not a real message. Notice Reply-To differs from From.

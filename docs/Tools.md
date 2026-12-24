@@ -19,6 +19,8 @@ No arguments → course-shaped interactive menu.
 | --- | --- | --- |
 | `crypto encode` | base64 / hex / url / rot13 | new |
 | `crypto hash` | md5 / sha1 / sha256 / sha512 | new |
+| `crypto checksum` | CRC32 / Adler-32; not a cryptographic hash | new |
+| `crypto caesar` / `crypto xor` | Classic teaching ciphers; not encryption | new |
 | `crypto identify` | Heuristic format notes | new |
 | `crypto fernet-demo` | Generate key, encrypt, decrypt | `legacy/from_cryptography.py` |
 | `crypto password-hash` / `password-verify` | Salted pbkdf2/scrypt | new |
@@ -67,7 +69,8 @@ exercises. Payload strings are not merged or rewritten. Lab 4 was never present.
 
 | CLI | Role | Source |
 | --- | --- | --- |
-| `forensics file` / `forensics strings` | Hashes, timestamps, ASCII strings (capped) | new |
+| `forensics file` / `strings` / `hexdump` / `magic` | Hashes, ASCII strings, hex dump, magic vs extension | new |
+| `forensics email --file` | Local `.eml` header parse (From vs Reply-To) | new |
 | `log acl-sim [--count]` | Random `192.168.1.x` vs ACL map; `logs/intrusion.log` | `legacy/IP_adress_phising.py` (**not phishing**) |
 | `log parse --file` | ACL sim or combined access-log summary | new |
 | `note add` / `list` / `export` | Markdown notebook under `notes_dir` from config (default `notes/`) | new |
@@ -78,5 +81,7 @@ exercises. Payload strings are not merged or rewritten. Lab 4 was never present.
 | --- | --- |
 | `legacy/brute_force_enum.py` | Prints candidate strings. Not a login attacker. Omitted on purpose. |
 | `legacy/misc/fetch_requests.js` | Browser service-worker cache demo. |
+
+Worksheets for each unit: [worksheets/README.md](worksheets/README.md).
 
 Use only on labs you are assigned or otherwise allowed to test.

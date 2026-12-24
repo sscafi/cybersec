@@ -66,6 +66,7 @@ def run_cert(host: str, port: int | None = None) -> int:
         warn("chain NOT verified — treat names and dates below as 'what the server sent'")
 
     ok(f"protocol {protocol}  cipher {cipher[0] if cipher else '?'}")
+    validity_ok = True
     try:
         from cryptography import x509
         from cryptography.hazmat.backends import default_backend
@@ -86,8 +87,10 @@ def run_cert(host: str, port: int | None = None) -> int:
         now = datetime.now(timezone.utc)
         if now > not_after:
             fail("certificate is expired")
+            validity_ok = False
         elif now < not_before:
             fail("certificate is not yet valid")
+            validity_ok = False
         else:
             days = (not_after - now).days
             ok(f"validity window includes now ({days} day(s) remaining)")
@@ -105,4 +108,4 @@ def run_cert(host: str, port: int | None = None) -> int:
     except Exception as exc:  # parsing should not crash the lesson
         warn(f"could not parse with cryptography ({exc}); raw dict:")
         print(dict_cert)
-    return 0
+    return 0 if validity_ok else 1

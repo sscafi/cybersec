@@ -8,7 +8,7 @@ No arguments → course-shaped interactive menu.
 | CLI | Role | Source |
 | --- | --- | --- |
 | `doctor` | Packages, config, ping/tracert/netsh | new |
-| `net subnet` | CIDR math (`ipaddress`) | new |
+| `net subnet` | CIDR math (`ipaddress`); host range computed, not enumerated | new |
 | `net dns` | Record lookup / reverse IP | new (dnspython; socket fallback) |
 | `net check [--host --port]` | TCP connect; **reachability**, not "safe" | `legacy/import_socket.py` |
 | `ref ports [--port]` | Well-known ports table | new |
@@ -70,7 +70,7 @@ exercises. Payload strings are not merged or rewritten. Lab 4 was never present.
 | `forensics file` / `forensics strings` | Hashes, timestamps, ASCII strings (capped) | new |
 | `log acl-sim [--count]` | Random `192.168.1.x` vs ACL map; `logs/intrusion.log` | `legacy/IP_adress_phising.py` (**not phishing**) |
 | `log parse --file` | ACL sim or combined access-log summary | new |
-| `note add` / `list` / `export` | Markdown notebook under `notes/` | new |
+| `note add` / `list` / `export` | Markdown notebook under `notes_dir` from config (default `notes/`) | new |
 
 ## Not wired
 

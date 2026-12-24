@@ -24,8 +24,20 @@ pip install -e .
 cybersec doctor
 ```
 
+If PowerShell blocks `Activate.ps1` (ExecutionPolicy), skip activation and run
+the venv interpreter directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m cstool doctor
+```
+
 Then `cybersec --help` or `python -m cstool`. **No arguments** opens a
 course-shaped menu (Foundations → Crypto → Network → Web → Recon → Labs → IR).
+
+Editable install (`pip install -e .`) is the supported classroom path so
+`config.yaml` and `legacy/` stay next to the code. If you run a plain wheel
+from another folder, set `CSTOOL_ROOT` to the repo directory.
 
 ## What students actually run
 
@@ -48,6 +60,7 @@ course-shaped menu (Foundations → Crypto → Network → Web → Recon → Lab
 | `cybersec crypto identify --value …` | Heuristic format notes, not a cracker |
 | `cybersec crypto fernet-demo --message "Hello, World!"` | Symmetric demo key (do not reuse) |
 | `cybersec crypto password-hash --algo pbkdf2` | Salted storage; prompts hidden |
+| `cybersec crypto password-verify --stored HASH` | Check a demo password against that string |
 | `cybersec crypto hmac --message hello --key demo --tamper hallo` | Integrity vs confidentiality |
 | `cybersec crypto jwt-decode --token eyJ…` | Decode only — **does not verify or forge** |
 | `cybersec crypto strength` | Local complexity + tiny denylist |
@@ -104,7 +117,14 @@ grow payload generators.
 | `cybersec note add --title "Lab 1" --body "…"` | Markdown notes under `notes/` |
 | `cybersec note list` / `note export --out writeup.md` | List / concatenate |
 
-Defaults live in `config.yaml`. Full mapping: [docs/Tools.md](docs/Tools.md).
+Defaults live in `config.yaml` (`notes_dir` is honored). Full mapping: [docs/Tools.md](docs/Tools.md).
+
+## Tests
+
+```powershell
+pip install -e ".[dev]"
+python -m pytest
+```
 
 ## What is not in the CLI (on purpose)
 

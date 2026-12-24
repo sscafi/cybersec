@@ -31,6 +31,7 @@ _DEFAULTS: dict[str, Any] = {
         "warning": "Authorized lab targets only (e.g. PortSwigger Academy).",
         "legacy_dir": "legacy",
     },
+    "notes_dir": "notes",
 }
 
 

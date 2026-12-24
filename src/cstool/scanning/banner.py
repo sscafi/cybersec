@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import socket
 
+from cstool.common.auth import remind_authorized
 from cstool.common.config import load_config
 from cstool.common.net import tcp_connect
 from cstool.common.output import fail, info, ok, warn
@@ -59,6 +60,7 @@ def run_banner(host: str, ports: list[int] | None = None, timeout: float | None 
         fail("host is required")
         return 1
 
+    remind_authorized("Banner grab connects to the ports you list. Lab / owned hosts only.")
     info(f"banner grab {host} ports={ports} timeout={timeout}s")
     for port in ports:
         grab_banner(host, port, timeout)

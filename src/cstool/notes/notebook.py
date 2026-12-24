@@ -6,12 +6,17 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from cstool.common.config import find_repo_root
+from cstool.common.config import find_repo_root, load_config
 from cstool.common.output import fail, info, ok, warn
 
 
 def notes_dir() -> Path:
-    return find_repo_root() / "notes"
+    cfg = load_config()
+    relative = str(cfg.get("notes_dir") or "notes").strip() or "notes"
+    path = Path(relative)
+    if path.is_absolute():
+        return path
+    return find_repo_root() / path
 
 
 def _slug(title: str) -> str:

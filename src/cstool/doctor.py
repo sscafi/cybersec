@@ -56,6 +56,7 @@ def run_doctor() -> int:
         load_config(cfg_path)
     else:
         warn(f"config.yaml not found at {cfg_path} (built-in defaults will be used)")
+        warn("If you installed a wheel and run from another folder, set CSTOOL_ROOT to the repo path.")
 
     missing = 0
     for module, pip_name in _PACKAGES:
@@ -67,6 +68,12 @@ def run_doctor() -> int:
         ok(f"legacy scripts: {legacy}")
     else:
         warn(f"legacy/ not found at {legacy}")
+
+    cybersec_bin = _which(("cybersec",))
+    if cybersec_bin:
+        ok(f"console script cybersec: {cybersec_bin}")
+    else:
+        warn("cybersec is not on PATH — use python -m cstool, or activate the venv after pip install -e .")
 
     ping = _which(("ping",))
     traceroute = _which(("tracert", "traceroute"))

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
+from cstool.common.auth import remind_authorized
 from cstool.common.config import load_config
 from cstool.common.output import fail, info, ok, warn
 
@@ -42,6 +43,7 @@ def run_fetch_js(url: str, out_dir: Path | None = None) -> int:
         fail("url is required")
         return 1
 
+    remind_authorized("Only fetch pages you are allowed to request.")
     info(f"fetching HTML from {url}")
     try:
         page = requests.get(url, timeout=timeout)

@@ -101,7 +101,7 @@ def _foundations() -> int:
 def _crypto() -> int:
     print(
         "  a) encode  b) hash  c) identify  d) fernet  e) password-hash\n"
-        "  f) hmac  g) jwt-decode  h) strength  x) back"
+        "  f) password-verify  g) hmac  h) jwt-decode  i) strength  x) back"
     )
     pick = input("crypto: ").strip().lower()
     if pick == "a":
@@ -132,6 +132,11 @@ def _crypto() -> int:
 
         return run_password_hash(password=read_password(None), algo=_prompt("algo (pbkdf2/scrypt)", "pbkdf2"))
     if pick == "f":
+        from cstool.crypto.password_store import run_password_verify
+
+        stored = _prompt("stored hash string")
+        return run_password_verify(password=read_password(None), stored=stored)
+    if pick == "g":
         from cstool.crypto.hmac_demo import run_hmac
 
         return run_hmac(
@@ -139,11 +144,11 @@ def _crypto() -> int:
             key=_prompt("demo key", "classroom-key"),
             tamper=_prompt("tamper message (optional)", "") or None,
         )
-    if pick == "g":
+    if pick == "h":
         from cstool.crypto.jwt_decode import run_jwt_decode
 
         return run_jwt_decode(_prompt("token"))
-    if pick == "h":
+    if pick == "i":
         from cstool.crypto.strength import run_strength
 
         return run_strength(read_password(None))
@@ -255,7 +260,7 @@ def _labs() -> int:
 
 
 def _ir() -> int:
-    print("  a) file  b) strings  c) acl-sim  d) log parse  e) note add  f) note list  x) back")
+    print("  a) file  b) strings  c) acl-sim  d) log parse  e) note add  f) note list  g) note export  x) back")
     pick = input("ir: ").strip().lower()
     if pick == "a":
         from cstool.forensics.fileinfo import run_fileinfo
@@ -285,4 +290,8 @@ def _ir() -> int:
         from cstool.notes.notebook import run_note_list
 
         return run_note_list()
+    if pick == "g":
+        from cstool.notes.notebook import run_note_export
+
+        return run_note_export(Path(_prompt("output file", "writeup.md")))
     return 0

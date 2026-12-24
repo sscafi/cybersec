@@ -14,6 +14,7 @@ import socket
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+from cstool.common.auth import remind_authorized
 from cstool.common.config import load_config
 from cstool.common.output import fail, info, ok, warn
 
@@ -92,6 +93,7 @@ def run_subdomain(
     if not domain:
         fail("domain is required")
         return 1
+    remind_authorized("Name checks are for domains you own or are assigned.")
 
     mode = mode.lower().strip()
     cfg = load_config()
